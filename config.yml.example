@@ -1,0 +1,53 @@
+# goGuardian Configuration Example
+
+# Mode: jwt_only, opaque_only, jwt_or_opaque
+mode: jwt_only
+
+# Token kind: user_token, client_token, user_or_client
+kind: user_or_client
+
+# JWT Configuration
+jwt:
+  jwks_url: https://idp.example.com/.well-known/jwks.json
+  issuer: https://idp.example.com/
+  audiences:
+    - your-api
+    - another-api
+  allowed_algs:
+    - RS256
+    - RS384
+    - RS512
+    - ES256
+    - ES384
+    - ES512
+  clock_skew: 1m
+  required_claims:
+    - sub
+    - exp
+  refresh_ttl: 15m
+  require_expires_at: true  # Security: reject tokens without exp claim (default: true)
+
+# Opaque Token Configuration
+opaque:
+  introspection_url: https://idp.example.com/oauth/introspect
+  client_id: your-client-id
+  client_secret: ${GOGUARDIAN_OPAQUE_CLIENT_SECRET}
+  auth_method: client_secret_basic  # or client_secret_post
+  fallback_ttl: 5m
+
+# Cache Configuration
+cache:
+  enabled: true
+  max_size: 10000
+  ttl: 5m
+
+# Timeout Configuration
+timeouts:
+  jwks_fetch: 10s
+  introspection: 5s
+
+# Metrics Configuration
+metrics:
+  enabled: true
+  namespace: goguardian
+  subsystem: auth
