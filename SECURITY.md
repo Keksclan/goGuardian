@@ -12,14 +12,6 @@ We release patches for security vulnerabilities for the following versions:
 
 We take the security of goGuardian seriously. If you believe you have found a security vulnerability, please report it to us as described below.
 
-### How to Report
-
-**Please do not report security vulnerabilities through public GitHub issues.**
-
-Instead, please report them via email to: **security@example.com**
-
-You should receive a response within 48 hours. If for some reason you do not, please follow up via email to ensure we received your original message.
-
 ### What to Include
 
 Please include the following information in your report:
