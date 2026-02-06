@@ -258,6 +258,38 @@ func getAllClaims(token *jwt.Token) map[string]any {
 		}
 		return result
 	}
+	// Fallback 1: decode raw token payload (works when using custom Claims type)
+	if token != nil && token.Raw != "" {
+		parts := strings.Split(token.Raw, ".")
+		if len(parts) == 3 {
+			if payload, err := base64.RawURLEncoding.DecodeString(parts[1]); err == nil {
+				var claims map[string]any
+				if err := json.Unmarshal(payload, &claims); err == nil {
+					return claims
+				}
+			}
+		}
+	}
+	// Fallback 2: best‑effort map from our custom Claims struct
+	if c, ok := token.Claims.(*Claims); ok && c != nil {
+		m := map[string]any{}
+		if c.Subject != "" {
+			m["sub"] = c.Subject
+		}
+		if c.Issuer != "" {
+			m["iss"] = c.Issuer
+		}
+		if len(c.Audience) > 0 {
+			m["aud"] = c.Audience
+		}
+		if len(c.Scopes) > 0 {
+			m["scopes"] = c.Scopes
+		}
+		if strings.TrimSpace(c.Scope) != "" {
+			m["scope"] = c.Scope
+		}
+		return m
+	}
 	return nil
 }
 
