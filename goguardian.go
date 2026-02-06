@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/keksclan/goGuardian/internal/jwt"
+	"github.com/keksclan/goGuardian/internal/opaque"
 	"github.com/keksclan/goGuardian/pkg/log"
 )
 
@@ -231,7 +232,64 @@ func New(cfg Config, opts ...Option) (*Guardian, error) {
 		g.validators = append(g.validators, &jwtValidatorWrapper{v: jwtValidator})
 	}
 
+	// Automatically create Opaque validator if mode requires it
+	if cfg.Mode == ModeOpaqueOnly || cfg.Mode == ModeJWTOrOpaque {
+		opaqueCfg := opaque.Config{
+			IntrospectionURL: cfg.Opaque.IntrospectionURL,
+			ClientID:         cfg.Opaque.ClientID,
+			ClientSecret:     cfg.Opaque.ClientSecret,
+			AuthMethod:       opaque.AuthMethod(cfg.Opaque.AuthMethod),
+			Timeout:          cfg.Timeouts.Introspection,
+			FallbackTTL:      cfg.Opaque.FallbackTTL,
+		}
+
+		httpClient := &http.Client{Timeout: cfg.Timeouts.Introspection}
+		introspector := opaque.NewIntrospector(opaqueCfg, httpClient)
+
+		var v opaqueIntrospector = introspector
+		if cfg.Cache.Enabled {
+			v = opaque.NewCachedIntrospector(introspector, cfg.Cache.MaxSize, cfg.Cache.TTL)
+		}
+
+		g.validators = append(g.validators, &opaqueValidatorWrapper{v: v})
+	}
+
 	return g, nil
+}
+
+type opaqueIntrospector interface {
+	Introspect(ctx context.Context, token string) (opaque.Result, error)
+}
+
+// opaqueValidatorWrapper wraps opaque introspection to implement TokenValidator interface
+type opaqueValidatorWrapper struct {
+	v opaqueIntrospector
+}
+
+func (w *opaqueValidatorWrapper) Validate(ctx context.Context, token string) (Identity, error) {
+	result, err := w.v.Introspect(ctx, token)
+	if err != nil {
+		return Identity{}, err
+	}
+
+	if !result.Active {
+		return Identity{}, ErrInvalidToken
+	}
+
+	var scopes []string
+	if result.Scope != "" {
+		scopes = strings.Split(result.Scope, " ")
+	}
+
+	return Identity{
+		Subject:   result.Subject,
+		Issuer:    result.Issuer,
+		Audience:  result.Audience,
+		Scopes:    scopes,
+		ExpiresAt: result.ExpiresAt,
+		Claims:    result.Claims,
+		TokenKind: KindUserOrClient,
+	}, nil
 }
 
 // jwtValidatorWrapper wraps jwt.Validator to implement TokenValidator interface

@@ -18,7 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - New `RequireExpiresAt` configuration option for JWT validation (default: `true`)
+- Added support for custom claims in opaque tokens
 - Initial public release
+
+### Fixed
+- Fixed opaque token validation not being automatically registered in `New()`
+- Fixed `aud` claim unmarshaling in opaque tokens when it is a single string instead of an array
 
 ## [1.0.0] - 2026-02-06
 

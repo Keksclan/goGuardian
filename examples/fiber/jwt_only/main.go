@@ -9,8 +9,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/keksclan/goGuardian/internal/jwt"
 	"github.com/gofiber/fiber/v2"
+	"github.com/keksclan/goGuardian/internal/jwt"
 
 	"github.com/keksclan/goGuardian"
 	fiberadapter "github.com/keksclan/goGuardian/adapters/fiber"

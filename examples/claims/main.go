@@ -3,10 +3,10 @@
 // This example demonstrates how to use the pkg/claims package for flexible
 // JWT claims management. It covers:
 //
-//   1. Loading standard JWT claims (RFC 7519) using BaseClaims
-//   2. Creating custom claims structs with embedded BaseClaims
-//   3. Using the Registry for automatic token type detection
-//   4. Building custom discriminators for token routing
+//  1. Loading standard JWT claims (RFC 7519) using BaseClaims
+//  2. Creating custom claims structs with embedded BaseClaims
+//  3. Using the Registry for automatic token type detection
+//  4. Building custom discriminators for token routing
 //
 // Run this example:
 //
@@ -374,7 +374,7 @@ func example4() {
 			return &c, nil
 		},
 		claims.HasClaimValue("token_type", "service"), // Discriminator: token_type == "service"
-		100,                                           // Priority (higher = checked first)
+		100, // Priority (higher = checked first)
 	)
 
 	// -------------------------------------------------------------------------
